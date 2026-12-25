@@ -9,7 +9,9 @@ class ExtractedAttributes(BaseModel):
     # Fields are nullable but deliberately have no default: that makes each one
     # required in the JSON schema, so the model must answer null explicitly
     # rather than silently skipping a field.
-    effective_date: str | None = Field(description="Policy's effective/last-updated date, if stated")
+    effective_date: str | None = Field(
+        description="Policy's effective/last-updated date, if stated. The date only, e.g. 'February 24, 2025', with no commentary; if several versions appear, use the latest"
+    )
     data_collected: list[str] | None = Field(description="Categories of personal data collected")
     shares_with_third_parties: bool | None = Field(description="Whether data is shared with third parties")
     third_parties_named: list[str] | None = Field(description="Specific third parties/categories named")
@@ -22,7 +24,7 @@ class ExtractedAttributes(BaseModel):
     ccpa_mentioned: bool | None = Field(description="Whether CCPA/CPRA is referenced")
     breach_notification: str | None = Field(description="Data breach notification commitment, if any")
     international_transfer: str | None = Field(description="International data transfer disclosure, if any")
-    contact_email: str | None = Field(description="Privacy contact email, if listed")
+    contact_email: str | None = Field(description="Privacy contact email, if listed. The address only, with no commentary")
     risk_flags: list[str] | None = Field(
         description="Concise, concrete red flags for a privacy-conscious user (e.g. broad data-sharing language, no deletion right, indefinite retention)",
     )

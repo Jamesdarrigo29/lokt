@@ -12,6 +12,20 @@ def create_tables() -> None:
 
     Base.metadata.create_all(engine)
 
+    # create_all never alters existing tables. These columns hold model-written
+    # text and used to be length-limited, which made long values fail to save.
+    # Widening VARCHAR to TEXT keeps existing data and is safe to repeat.
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                """
+                ALTER TABLE privacy_attributes
+                ALTER COLUMN effective_date TYPE TEXT,
+                ALTER COLUMN contact_email TYPE TEXT
+                """
+            )
+        )
+
     with engine.begin() as connection:
         connection.execute(
             text(
