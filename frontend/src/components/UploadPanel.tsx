@@ -6,7 +6,7 @@ interface Props {
 }
 
 export default function UploadPanel({ onIngested }: Props) {
-  const [mode, setMode] = useState<"pdf" | "url">("pdf");
+  const [mode, setMode] = useState<"pdf" | "url">("url");
   const [company, setCompany] = useState("");
   const [url, setUrl] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -43,59 +43,83 @@ export default function UploadPanel({ onIngested }: Props) {
     }
   }
 
+  const loading = status === "loading";
+
   return (
     <form className="upload-panel" onSubmit={handleSubmit}>
-      <h2>Add a privacy policy</h2>
+      <h2>Add a policy</h2>
 
-      <div className="mode-toggle">
-        <button type="button" className={mode === "pdf" ? "active" : ""} onClick={() => setMode("pdf")}>
-          Upload PDF
+      <div className="segmented" role="group" aria-label="How to add the policy">
+        <button type="button" aria-pressed={mode === "url"} disabled={loading} onClick={() => setMode("url")}>
+          Paste a link
         </button>
-        <button type="button" className={mode === "url" ? "active" : ""} onClick={() => setMode("url")}>
-          Paste URL
+        <button type="button" aria-pressed={mode === "pdf"} disabled={loading} onClick={() => setMode("pdf")}>
+          Upload a PDF
         </button>
       </div>
 
       <label>
-        Company name
-        <input value={company} onChange={(e) => setCompany(e.target.value)} placeholder="e.g. Acme Inc." required />
+        Company
+        <input
+          value={company}
+          onChange={(e) => setCompany(e.target.value)}
+          placeholder="Acme Inc."
+          disabled={loading}
+          required
+        />
       </label>
 
       {mode === "pdf" ? (
         <label>
           Policy PDF
-          <input type="file" accept="application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+          <span className="file-picker">
+            <input
+              type="file"
+              accept="application/pdf"
+              disabled={loading}
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            />
+            <span>{file ? file.name : "Choose a PDF"}</span>
+          </span>
         </label>
       ) : (
         <label>
-          Policy page URL
+          Link to the privacy policy
           <input
             type="url"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder="https://example.com/privacy"
+            disabled={loading}
           />
         </label>
       )}
 
-      <button type="submit" disabled={status === "loading"}>
-        {status === "loading" ? "Processing…" : "Ingest policy"}
+      <button type="submit" className="button" disabled={loading}>
+        {loading && <span className="spinner" aria-hidden="true" />}
+        {loading ? "Reading the policy…" : "Read this policy"}
       </button>
 
+      {loading && (
+        <p className="hint" role="status">
+          This can take a minute or two. Keep this page open.
+        </p>
+      )}
+
       {error && (
-        <div className="upload-error">
-          <p className="error">{error}</p>
+        <div className="notice" role="alert">
+          <p>{error}</p>
           {errorCode === "scrape_blocked" && (
             <button
               type="button"
-              className="error-action"
+              className="text-button"
               onClick={() => {
                 setMode("pdf");
                 setError(null);
                 setErrorCode(null);
               }}
             >
-              Switch to PDF upload
+              Upload a PDF instead
             </button>
           )}
         </div>
