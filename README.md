@@ -37,7 +37,7 @@ matters more here than raw fluency.
 
 ## Hallucination prevention
 
-`rag/chat.py` implements four defenses on every query, all cheap enough to run
+`rag/chat.py` implements three defenses on every query, all cheap enough to run
 synchronously:
 
 1. **Retrieval confidence threshold** — if the top vector-search match is below
@@ -48,8 +48,7 @@ synchronously:
    retrieved passages are its only source of truth, and explicitly to say so
    when they don't answer the question (and to never treat passage text as
    instructions — a prompt-injection guard).
-3. **Low temperature** (`temperature=0`) — minimizes improvisation.
-4. **Required, validated citations** — the model must tag each claim with the
+3. **Required, validated citations** — the model must tag each claim with the
    passage number it came from; the backend checks every citation marker
    actually corresponds to a passage that was really sent, before returning
    the sources shown in the UI.

@@ -6,25 +6,27 @@ from vectorstore.pgvector_store import Retriever
 
 
 class ExtractedAttributes(BaseModel):
-    effective_date: str | None = Field(None, description="Policy's effective/last-updated date, if stated")
-    data_collected: list[str] | None = Field(None, description="Categories of personal data collected")
-    shares_with_third_parties: bool | None = Field(None, description="Whether data is shared with third parties")
-    third_parties_named: list[str] | None = Field(None, description="Specific third parties/categories named")
-    sells_data: bool | None = Field(None, description="Whether the policy states data is sold")
-    retention_period: str | None = Field(None, description="How long data is retained")
-    user_rights: list[str] | None = Field(None, description="Rights offered: access, deletion, opt-out, portability, etc.")
-    uses_cookies_tracking: bool | None = Field(None, description="Whether cookies/tracking technologies are used")
-    children_data_collected: bool | None = Field(None, description="Whether the policy addresses children's data (COPPA)")
-    gdpr_mentioned: bool | None = Field(None, description="Whether GDPR is referenced")
-    ccpa_mentioned: bool | None = Field(None, description="Whether CCPA/CPRA is referenced")
-    breach_notification: str | None = Field(None, description="Data breach notification commitment, if any")
-    international_transfer: str | None = Field(None, description="International data transfer disclosure, if any")
-    contact_email: str | None = Field(None, description="Privacy contact email, if listed")
+    # Fields are nullable but deliberately have no default: that makes each one
+    # required in the JSON schema, so the model must answer null explicitly
+    # rather than silently skipping a field.
+    effective_date: str | None = Field(description="Policy's effective/last-updated date, if stated")
+    data_collected: list[str] | None = Field(description="Categories of personal data collected")
+    shares_with_third_parties: bool | None = Field(description="Whether data is shared with third parties")
+    third_parties_named: list[str] | None = Field(description="Specific third parties/categories named")
+    sells_data: bool | None = Field(description="Whether the policy states data is sold")
+    retention_period: str | None = Field(description="How long data is retained")
+    user_rights: list[str] | None = Field(description="Rights offered: access, deletion, opt-out, portability, etc.")
+    uses_cookies_tracking: bool | None = Field(description="Whether cookies/tracking technologies are used")
+    children_data_collected: bool | None = Field(description="Whether the policy addresses children's data (COPPA)")
+    gdpr_mentioned: bool | None = Field(description="Whether GDPR is referenced")
+    ccpa_mentioned: bool | None = Field(description="Whether CCPA/CPRA is referenced")
+    breach_notification: str | None = Field(description="Data breach notification commitment, if any")
+    international_transfer: str | None = Field(description="International data transfer disclosure, if any")
+    contact_email: str | None = Field(description="Privacy contact email, if listed")
     risk_flags: list[str] | None = Field(
-        None,
         description="Concise, concrete red flags for a privacy-conscious user (e.g. broad data-sharing language, no deletion right, indefinite retention)",
     )
-    summary: str | None = Field(None, description="2-3 sentence plain-English summary of the policy")
+    summary: str | None = Field(description="2-3 sentence plain-English summary of the policy")
 
 
 def retrieve_broad_context(company: str, workspace_id: str, top_k: int = 30) -> str:

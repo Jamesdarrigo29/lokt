@@ -75,11 +75,10 @@ def ask(question: str, workspace_id: str, company: str | None = None) -> dict:
     context_block = _build_context_block(chunks)
     user_message = f"{context_block}\n\nQuestion: {question}"
 
-    # Layer 2 (grounding instructions) and Layer 3 (low temperature) live in
-    # SYSTEM_PROMPT and get_chat_completion's default temperature, respectively.
+    # Layer 2 (grounding instructions) lives in SYSTEM_PROMPT.
     answer = get_chat_completion(system=SYSTEM_PROMPT, user_message=user_message)
 
-    # Layer 4: validate every citation marker actually refers to a passage
+    # Layer 3: validate every citation marker actually refers to a passage
     # that was really sent, rather than trusting the model's output blindly.
     cited_indexes = _validate_citations(answer, len(chunks))
     sources = [
